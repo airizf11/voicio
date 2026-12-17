@@ -1,13 +1,14 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "vo-studio"
+name = "voicio"
 version = "0.1.0"
 description = "Multi-voice, per-expression voice-over studio on top of VoxCPM2, with a Gradio web UI."
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = [
     "voxcpm",
@@ -17,7 +18,7 @@ dependencies = [
 ]
 
 [project.scripts]
-vo-studio = "vo_studio.cli:main"
+voicio = "voicio.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

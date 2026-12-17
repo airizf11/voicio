@@ -8,9 +8,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from vo_studio.script import Line, parse_script  # noqa: E402
-from vo_studio.studio import Studio  # noqa: E402
-from vo_studio.textutil import slugify  # noqa: E402
+from voicio.script import Line, parse_script  # noqa: E402
+from voicio.studio import Studio  # noqa: E402
+from voicio.textutil import slugify  # noqa: E402
 
 
 def make_tone(path: Path, seconds: float = 1.0) -> None:
@@ -40,8 +40,8 @@ class FakeAligner:
         self.calls = 0
 
     def align(self, wav, text):
-        from vo_studio.align import proportional_words
-        from vo_studio.audio import read_mono
+        from voicio.align import proportional_words
+        from voicio.audio import read_mono
         self.calls += 1
         return proportional_words(text.split(), len(read_mono(Path(wav), 16000)) / 16000)
 
@@ -174,7 +174,7 @@ class TestStudio(StudioCase):
         self.assertEqual(len(studio.synthesize_single("andi", "netral", "lagi", takes=1)), 1)
 
     def test_progress_eta(self):
-        from vo_studio.studio import JobStatus
+        from voicio.studio import JobStatus
         job = JobStatus("x", 4)
         self.assertIsNone(job.eta())
         job.take_done(2.0); job.take_done(4.0)
@@ -190,7 +190,7 @@ class TestStudio(StudioCase):
 class TestAlign(unittest.TestCase):
     def test_ctc_align_finds_token_frames(self):
         import numpy as np
-        from vo_studio.align import ctc_align, words_from_spans
+        from voicio.align import ctc_align, words_from_spans
         # vocab: 0 blank, 1 'a', 2 'b'. Frames: blank a a blank blank a b b blank
         path = [0, 1, 1, 0, 0, 1, 2, 2, 0]
         lp = np.full((len(path), 3), np.log(0.05))
@@ -204,15 +204,15 @@ class TestAlign(unittest.TestCase):
         self.assertIsNone(ctc_align(lp[:2], [1, 1, 2]))        # too few frames for the text
 
     def test_srt_and_phrases(self):
-        from vo_studio.align import Word
-        from vo_studio.captions import phrases, srt_time, to_srt
+        from voicio.align import Word
+        from voicio.captions import phrases, srt_time, to_srt
         self.assertEqual(srt_time(3725.0456), "01:02:05,046")
         ws = [Word("Halo,", 0, 0.4), Word("apa", 0.5, 0.7), Word("kabar", 0.7, 1.0), Word("kamu?", 1.0, 1.4)]
         self.assertEqual(phrases(ws), [(0, 0.4, "Halo,"), (0.5, 1.4, "apa kabar kamu?")])
         self.assertTrue(to_srt([(0, 1.5, "hai")]).startswith("1\n00:00:00,000 --> 00:00:01,500\nhai\n"))
 
     def test_parse_picks(self):
-        from vo_studio.studio import parse_picks
+        from voicio.studio import parse_picks
         self.assertEqual(parse_picks("3=2, 7:3 9v1"), {3: 2, 7: 3, 9: 1})
         self.assertEqual(parse_picks(""), {})
         with self.assertRaises(ValueError):
@@ -221,7 +221,7 @@ class TestAlign(unittest.TestCase):
 
 class TestLazyAndMix(StudioCase):
     def test_lazy_synth_loads_once_and_reports_state(self):
-        from vo_studio.studio import LazySynthesizer
+        from voicio.studio import LazySynthesizer
         loads = []
         lazy = LazySynthesizer(lambda: loads.append(1) or self.synth)
         self.studio.synthesizer = lazy

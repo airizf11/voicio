@@ -168,8 +168,8 @@ def build_app(studio: Studio) -> gr.Blocks:
     first = names[0] if names else None
     first_exprs = studio.expressions(first)
 
-    with gr.Blocks(title="VO Studio") as app:
-        gr.Markdown("## 🎙️ VO Studio")
+    with gr.Blocks(title="Voicio") as app:
+        gr.Markdown("## 🎙️ Voicio")
         with gr.Row():
             status_md = gr.Markdown(studio.status_text())
             stop_btn = gr.Button("⏹ Stop", variant="stop", scale=0)

@@ -59,6 +59,7 @@ class LazySynthesizer:
         self.error = ""
         self.load_started = 0.0
         self.log: Callable[[str], None] = print
+        self.note = ""                 # extra hint shown while the model is not loaded (e.g. "no GPU")
         if not supports_design:
             self.design = None
 
@@ -129,7 +130,7 @@ class ScriptResult:
 
 def default_cache_dir() -> Path:
     base = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
-    return Path(base) / "vo-studio"
+    return Path(base) / "voicio"
 
 
 def scan_library(voices_dir: Path, cache_dir: Path) -> Library:
@@ -252,7 +253,8 @@ class Studio:
         if state == "loading":
             return f"⏳ **Memuat model…** {_fmt_secs(time.monotonic() - s.load_started)} (sekali saja, ±1–2 menit)"
         if state == "idle":
-            return "⚪ **Model belum dimuat**, otomatis dimuat saat Generate pertama"
+            note = getattr(s, "note", "")
+            return "⚪ **Model suara belum dimuat**, otomatis dimuat saat Generate pertama" + (f" · ⚠️ {note}" if note else "")
         if state == "error":
             return f"❌ **Model gagal dimuat:** {s.error} · klik Generate untuk coba lagi"
         return ""

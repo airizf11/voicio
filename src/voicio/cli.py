@@ -1,4 +1,4 @@
-"""Command line entry point: `vo-studio --data <folder>`."""
+"""Command line entry point: `voicio --data <folder>`."""
 from __future__ import annotations
 
 import argparse
@@ -7,7 +7,7 @@ from . import __version__
 
 
 def main(argv: list[str] | None = None) -> None:
-    p = argparse.ArgumentParser(prog="vo-studio", description="VO Studio web app (VoxCPM2).")
+    p = argparse.ArgumentParser(prog="voicio", description="Voicio web app (VoxCPM2).")
     p.add_argument("--data", required=True, help="data folder containing voices/ and output/")
     p.add_argument("--default-voice", default=None, help="voice listed first in the UI")
     p.add_argument("--model", default=None, help="model id (default: openbmb/VoxCPM2)")
@@ -30,10 +30,21 @@ def main(argv: list[str] | None = None) -> None:
         print(f"🎤 {voice}: {', '.join(refs)}")
     if not studio.library.voices:
         print(f"No voices yet. Add <data>/voices/<name>/<expression>.wav + .txt, or use the Suara tab.")
+    if not _has_gpu():
+        synth.note = "tanpa GPU: generate sangat lambat · Caption tetap lancar"
+        print("⚠️ No GPU found: generating voice-overs will be very slow. The Caption tab works fine on CPU.")
     if not args.lazy:
         synth.start_background()
     build_app(studio).queue().launch(share=args.share, server_name=args.host, server_port=args.port,
                                      allowed_paths=[str(studio.data_dir)])
+
+
+def _has_gpu() -> bool:
+    try:
+        import torch
+    except ImportError:
+        return False
+    return torch.cuda.is_available() or (hasattr(torch.backends, "mps") and torch.backends.mps.is_available())
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
-# VO Studio
+# Voicio
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/airizf11/vo-studio/blob/main/notebooks/colab.ipynb)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/airizf11/voicio/blob/main/notebooks/colab.ipynb)
 
 Voice-over studio built on [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (Apache-2.0).
 Clone consenting voices from short reference recordings, **one recording per expression**, then generate single
@@ -10,13 +10,13 @@ lines or whole multi-character scripts from a Gradio web app. Runs on free Googl
 
 ### Google Colab (no install)
 Click **Open in Colab** → `Runtime → Change runtime type → T4 GPU` → `Run all` → open the `gradio.live` link.
-Your voices and results stay in your own Google Drive (`MyDrive/vo-studio/` by default).
+Your voices and results stay in your own Google Drive (`MyDrive/voicio/` by default).
 
 ### Local / server (NVIDIA GPU)
 ```bash
-pip install git+https://github.com/airizf11/vo-studio
-vo-studio --data ./data            # then open http://127.0.0.1:7860
-vo-studio --data ./data --share    # public gradio.live link
+pip install git+https://github.com/airizf11/voicio
+voicio --data ./data            # then open http://127.0.0.1:7860
+voicio --data ./data --share    # public gradio.live link
 ```
 Requires Python ≥ 3.10 and `ffmpeg` on PATH. To keep data in Google Drive, point `--data` at a folder synced by
 Google Drive for Desktop. No extra connector needed.
@@ -56,8 +56,16 @@ If a voice lacks the requested expression, it falls back to `netral` → `hangat
 
 ## Startup and model loading
 The web UI starts immediately; the model loads **in the background** and the header shows `⏳ Memuat model…` until it is
-ready. Clicking Generate earlier simply waits for it. With `vo-studio --lazy` the model loads only on the first Generate
-(saves RAM/VRAM on shared machines). Adding voices and writing scripts never need the model.
+ready. Clicking Generate earlier simply waits for it. With `voicio --lazy` the model loads only on the first Generate
+(saves RAM/VRAM on shared machines). Adding voices, writing scripts and the Caption tab never need the voice model.
+
+| You need | GPU? | Models loaded |
+|---|---|---|
+| Generate / voice design | yes (T4 or better) | VoxCPM2 |
+| Word timestamps / Caption tab | no, CPU is fine | aligner only (~1.2 GB) |
+| UI, adding voices, scripts | no | none |
+
+On Colab, a **CPU runtime** starts the app in Caption-only mode automatically (`--lazy`, no GPU quota used).
 
 ## Mixdown, subtitles and word timestamps
 After a script run, **v1 of every line** is joined into `mix.wav` with a configurable gap, plus:
@@ -95,7 +103,7 @@ Use it for fictional characters; don't describe or imitate specific real people.
 
 ## Project layout
 ```
-src/vo_studio/     package: studio.py (core, model-agnostic), engine.py (VoxCPM2), app.py (Gradio), cli.py,
+src/voicio/        package: studio.py (core, model-agnostic), engine.py (VoxCPM2), app.py (Gradio), cli.py,
                    captions.py (mixdown + SRT/JSON), align.py (word timestamps)
 tests/             python3 -m unittest discover -s tests   (needs only ffmpeg)
 notebooks/         colab.ipynb (Colab launcher)
