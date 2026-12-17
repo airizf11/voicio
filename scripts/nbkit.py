@@ -15,7 +15,20 @@ def code(text: str) -> dict:
             "source": text.strip("\n").splitlines(True)}
 
 
+def check_syntax(cells: list) -> None:
+    """Fail early if a code cell is not valid Python (shell `!` and magic `%` lines are skipped)."""
+    for i, cell in enumerate(cells):
+        if cell["cell_type"] != "code":
+            continue
+        src = "".join(line if not line.lstrip().startswith(("!", "%")) else "\n" for line in cell["source"])
+        try:
+            compile(src, f"<cell {i}>", "exec")
+        except SyntaxError as e:
+            raise SystemExit(f"cell {i} has a syntax error: {e}") from e
+
+
 def write_notebook(cells: list, out: Path, gpu: bool = True) -> None:
+    check_syntax(cells)
     meta = {"kernelspec": {"name": "python3", "display_name": "Python 3"}, "language_info": {"name": "python"},
             "colab": {"provenance": []}}
     if gpu:

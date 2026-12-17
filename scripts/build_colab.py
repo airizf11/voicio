@@ -27,8 +27,8 @@ INSTALL = """
 import subprocess, sys, torch
 GPU = torch.cuda.is_available()
 if not GPU:
-    print('⚠️ No GPU: starting in Caption-only mode (the voice model is not loaded).\n'
-          '   To generate voice-overs: Runtime → Change runtime type → T4 GPU, then Run all again.')
+    print('⚠️ No GPU: starting in Caption-only mode (the voice model is not loaded).')
+    print('   To generate voice-overs: Runtime → Change runtime type → T4 GPU, then Run all again.')
 from google.colab import drive
 drive.mount('/content/drive')
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', f'git+{REPO}@{REF}'], check=True)
